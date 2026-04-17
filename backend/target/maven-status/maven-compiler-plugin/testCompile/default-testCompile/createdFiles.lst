@@ -1,0 +1,8 @@
+com\solo\integration\IntegrationTestBase$AuthContext.class
+com\solo\integration\MessageIntegrationTest.class
+com\solo\integration\ClubIntegrationTest.class
+com\solo\integration\RecruitmentIntegrationTest.class
+com\solo\integration\IntegrationTestBase.class
+com\solo\integration\AuthIntegrationTest.class
+com\solo\integration\AdminIntegrationTest.class
+com\solo\integration\ActivityIntegrationTest.class

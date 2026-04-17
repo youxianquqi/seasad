@@ -1,0 +1,8 @@
+{
+    "chat.tools.terminal.autoApprove": {
+        "/^cd \"d:\\\\PCCodes\\\\solo\\\\backend\" ; mvn clean compile -q ; echo \"BUILD SUCCESS\" ; echo \"BUILD FAILED\"$/": {
+            "approve": true,
+            "matchCommandLine": true
+        }
+    }
+}

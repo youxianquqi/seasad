@@ -1,0 +1,644 @@
+openapi: 3.0.3
+info:
+  title: SOLO Backend MVP API
+  version: 1.0.0
+  description: MVP contract for frontend-backend separation.
+servers:
+  - url: http://localhost:8080/api
+security:
+  - bearerAuth: []
+tags:
+  - { name: Auth }
+  - { name: User }
+  - { name: Clubs }
+  - { name: Activities }
+  - { name: Recruitments }
+  - { name: Knowledge }
+  - { name: Messages }
+  - { name: Admin }
+paths:
+  /auth/register:
+    post:
+      tags: [Auth]
+      security: []
+      summary: Register student or organization
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/RegisterRequest' }
+      responses:
+        '200': { $ref: '#/components/responses/OkAuth' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+  /auth/login:
+    post:
+      tags: [Auth]
+      security: []
+      summary: Login
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/LoginRequest' }
+      responses:
+        '200': { $ref: '#/components/responses/OkAuth' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+  /auth/refresh:
+    post:
+      tags: [Auth]
+      summary: Refresh token
+      responses:
+        '200': { $ref: '#/components/responses/OkAuth' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+  /auth/logout:
+    post:
+      tags: [Auth]
+      summary: Logout
+      responses:
+        '200': { $ref: '#/components/responses/OkEmpty' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+
+  /user/profile:
+    get:
+      tags: [User]
+      summary: Get current profile
+      responses:
+        '200': { $ref: '#/components/responses/OkData' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+    put:
+      tags: [User]
+      summary: Update current profile
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/UserProfileUpdateRequest' }
+      responses:
+        '200': { $ref: '#/components/responses/OkData' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+
+  /clubs:
+    get:
+      tags: [Clubs]
+      summary: List clubs
+      parameters:
+        - in: query
+          name: school
+          schema: { type: string }
+        - in: query
+          name: keyword
+          schema: { type: string }
+      security: []
+      responses:
+        '200': { $ref: '#/components/responses/OkData' }
+    post:
+      tags: [Clubs]
+      summary: Create club (student only)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ClubCreateRequest' }
+      responses:
+        '200': { $ref: '#/components/responses/OkData' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /clubs/{id}:
+    get:
+      tags: [Clubs]
+      summary: Club detail
+      security: []
+      parameters: [{ $ref: '#/components/parameters/Id' }]
+      responses:
+        '200': { $ref: '#/components/responses/OkData' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    put:
+      tags: [Clubs]
+      summary: Update club (owner/admin)
+      parameters: [{ $ref: '#/components/parameters/Id' }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ClubUpdateRequest' }
+      responses:
+        '200': { $ref: '#/components/responses/OkData' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /clubs/search:
+    get:
+      tags: [Clubs]
+      summary: Search clubs
+      security: []
+      parameters:
+        - in: query
+          name: keyword
+          required: true
+          schema: { type: string }
+      responses:
+        '200': { $ref: '#/components/responses/OkData' }
+  /clubs/my:
+    get:
+      tags: [Clubs]
+      summary: My clubs
+      responses:
+        '200': { $ref: '#/components/responses/OkData' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+  /clubs/{id}/join:
+    post:
+      tags: [Clubs]
+      summary: Join club (student only)
+      parameters: [{ $ref: '#/components/parameters/Id' }]
+      responses:
+        '200': { $ref: '#/components/responses/OkEmpty' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /clubs/{id}/leave:
+    post:
+      tags: [Clubs]
+      summary: Leave club (student only)
+      parameters: [{ $ref: '#/components/parameters/Id' }]
+      responses:
+        '200': { $ref: '#/components/responses/OkEmpty' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+  /clubs/{id}/members:
+    get:
+      tags: [Clubs]
+      summary: Club members
+      security: []
+      parameters: [{ $ref: '#/components/parameters/Id' }]
+      responses:
+        '200': { $ref: '#/components/responses/OkData' }
+  /clubs/{id}/members/{memberUserId}/role:
+    post:
+      tags: [Clubs]
+      summary: Update member role (owner only)
+      parameters:
+        - { $ref: '#/components/parameters/Id' }
+        - { $ref: '#/components/parameters/MemberUserId' }
+        - in: query
+          name: role
+          required: true
+          schema:
+            type: string
+            enum: [admin, member]
+      responses:
+        '200': { $ref: '#/components/responses/OkEmpty' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /clubs/{id}/members/{memberUserId}:
+    delete:
+      tags: [Clubs]
+      summary: Remove member (owner/admin)
+      parameters:
+        - { $ref: '#/components/parameters/Id' }
+        - { $ref: '#/components/parameters/MemberUserId' }
+      responses:
+        '200': { $ref: '#/components/responses/OkEmpty' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+  /activities:
+    get:
+      tags: [Activities]
+      summary: List activities
+      security: []
+      parameters:
+        - in: query
+          name: clubId
+          schema: { type: integer, format: int64 }
+      responses:
+        '200': { $ref: '#/components/responses/OkData' }
+    post:
+      tags: [Activities]
+      summary: Create activity (club owner/admin)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ActivityCreateRequest' }
+      responses:
+        '200': { $ref: '#/components/responses/OkData' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /activities/{id}:
+    get:
+      tags: [Activities]
+      summary: Activity detail
+      security: []
+      parameters: [{ $ref: '#/components/parameters/Id' }]
+      responses:
+        '200': { $ref: '#/components/responses/OkData' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /activities/{id}/register:
+    post:
+      tags: [Activities]
+      summary: Register activity
+      parameters: [{ $ref: '#/components/parameters/Id' }]
+      responses:
+        '200': { $ref: '#/components/responses/OkEmpty' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+  /activities/{id}/cancel:
+    post:
+      tags: [Activities]
+      summary: Cancel registration
+      parameters: [{ $ref: '#/components/parameters/Id' }]
+      responses:
+        '200': { $ref: '#/components/responses/OkEmpty' }
+
+  /recruitments:
+    get:
+      tags: [Recruitments]
+      summary: List approved recruitments
+      security: []
+      parameters:
+        - in: query
+          name: type
+          schema: { type: string }
+      responses:
+        '200': { $ref: '#/components/responses/OkData' }
+    post:
+      tags: [Recruitments]
+      summary: Create recruitment (organization only)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/RecruitmentCreateRequest' }
+      responses:
+        '200': { $ref: '#/components/responses/OkData' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /recruitments/{id}:
+    get:
+      tags: [Recruitments]
+      summary: Recruitment detail (approved only)
+      security: []
+      parameters: [{ $ref: '#/components/parameters/Id' }]
+      responses:
+        '200': { $ref: '#/components/responses/OkData' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /recruitments/{id}/apply:
+    post:
+      tags: [Recruitments]
+      summary: Apply recruitment (student only)
+      parameters: [{ $ref: '#/components/parameters/Id' }]
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/RecruitmentApplyRequest' }
+      responses:
+        '200': { $ref: '#/components/responses/OkEmpty' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+  /knowledge:
+    get:
+      tags: [Knowledge]
+      summary: List public knowledge articles
+      security: []
+      parameters:
+        - in: query
+          name: clubId
+          schema: { type: integer, format: int64 }
+      responses:
+        '200': { $ref: '#/components/responses/OkData' }
+    post:
+      tags: [Knowledge]
+      summary: Create article (student + club member)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/KnowledgeCreateRequest' }
+      responses:
+        '200': { $ref: '#/components/responses/OkData' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /knowledge/{id}:
+    get:
+      tags: [Knowledge]
+      summary: Article detail (public only)
+      security: []
+      parameters: [{ $ref: '#/components/parameters/Id' }]
+      responses:
+        '200': { $ref: '#/components/responses/OkData' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    put:
+      tags: [Knowledge]
+      summary: Update article (author only)
+      parameters: [{ $ref: '#/components/parameters/Id' }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/KnowledgeUpdateRequest' }
+      responses:
+        '200': { $ref: '#/components/responses/OkData' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+    delete:
+      tags: [Knowledge]
+      summary: Delete article (author only)
+      parameters: [{ $ref: '#/components/parameters/Id' }]
+      responses:
+        '200': { $ref: '#/components/responses/OkEmpty' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+  /messages/conversations:
+    get:
+      tags: [Messages]
+      summary: List conversations
+      responses:
+        '200': { $ref: '#/components/responses/OkData' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+  /messages/conversations/start:
+    post:
+      tags: [Messages]
+      summary: Start conversation
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ConversationStartRequest' }
+      responses:
+        '200': { $ref: '#/components/responses/OkData' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+  /messages/{conversationId}:
+    get:
+      tags: [Messages]
+      summary: Message history
+      parameters:
+        - in: path
+          name: conversationId
+          required: true
+          schema: { type: integer, format: int64 }
+      responses:
+        '200': { $ref: '#/components/responses/OkData' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /messages/{conversationId}/send:
+    post:
+      tags: [Messages]
+      summary: Send message
+      parameters:
+        - in: path
+          name: conversationId
+          required: true
+          schema: { type: integer, format: int64 }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/MessageSendRequest' }
+      responses:
+        '200': { $ref: '#/components/responses/OkData' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /admin/recruitments/pending:
+    get:
+      tags: [Admin]
+      summary: Pending recruitments
+      responses:
+        '200': { $ref: '#/components/responses/OkData' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /admin/recruitments/{id}/audit:
+    post:
+      tags: [Admin]
+      summary: Audit recruitment
+      parameters:
+        - { $ref: '#/components/parameters/Id' }
+        - in: query
+          name: status
+          required: true
+          schema: { type: string, enum: [approved, rejected] }
+      responses:
+        '200': { $ref: '#/components/responses/OkEmpty' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /admin/clubs/pending:
+    get:
+      tags: [Admin]
+      summary: Pending club certifications
+      responses:
+        '200': { $ref: '#/components/responses/OkData' }
+  /admin/clubs/{id}/certification:
+    post:
+      tags: [Admin]
+      summary: Audit club certification
+      parameters:
+        - { $ref: '#/components/parameters/Id' }
+        - in: query
+          name: status
+          required: true
+          schema: { type: string, enum: [approved, rejected] }
+      responses:
+        '200': { $ref: '#/components/responses/OkEmpty' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+  /admin/users:
+    get:
+      tags: [Admin]
+      summary: List users
+      responses:
+        '200': { $ref: '#/components/responses/OkData' }
+  /admin/users/{id}/ban:
+    post:
+      tags: [Admin]
+      summary: Ban user
+      parameters: [{ $ref: '#/components/parameters/Id' }]
+      responses:
+        '200': { $ref: '#/components/responses/OkEmpty' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /admin/users/{id}/unban:
+    post:
+      tags: [Admin]
+      summary: Unban user
+      parameters: [{ $ref: '#/components/parameters/Id' }]
+      responses:
+        '200': { $ref: '#/components/responses/OkEmpty' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  parameters:
+    Id:
+      in: path
+      name: id
+      required: true
+      schema: { type: integer, format: int64 }
+    MemberUserId:
+      in: path
+      name: memberUserId
+      required: true
+      schema: { type: integer, format: int64 }
+  responses:
+    OkData:
+      description: Success
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ApiResponseData' }
+    OkEmpty:
+      description: Success
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ApiResponseEmpty' }
+    OkAuth:
+      description: Success
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ApiResponseAuth' }
+    BadRequest:
+      description: Bad request
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ApiResponseError' }
+    Unauthorized:
+      description: Unauthorized
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ApiResponseError' }
+    Forbidden:
+      description: Forbidden
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ApiResponseError' }
+    NotFound:
+      description: Not found
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ApiResponseError' }
+  schemas:
+    ApiResponseData:
+      type: object
+      properties:
+        code: { type: integer, example: 200 }
+        message: { type: string, example: Success }
+        data: {}
+    ApiResponseEmpty:
+      type: object
+      properties:
+        code: { type: integer, example: 200 }
+        message: { type: string, example: Success }
+        data:
+          nullable: true
+          example: null
+    ApiResponseError:
+      type: object
+      properties:
+        code: { type: integer, example: 400 }
+        message: { type: string, example: Validation failed }
+        data:
+          nullable: true
+          example: null
+    ApiResponseAuth:
+      type: object
+      properties:
+        code: { type: integer, example: 200 }
+        message: { type: string, example: Success }
+        data:
+          type: object
+          properties:
+            token: { type: string }
+            user:
+              type: object
+              properties:
+                id: { type: integer, format: int64 }
+                role: { type: string }
+                email: { type: string }
+                nickname: { type: string }
+    RegisterRequest:
+      type: object
+      required: [email, password, nickname, role]
+      properties:
+        email: { type: string, format: email }
+        password: { type: string, minLength: 6, maxLength: 64 }
+        nickname: { type: string }
+        role: { type: string, enum: [student, organization] }
+        school: { type: string }
+        orgType: { type: string }
+    LoginRequest:
+      type: object
+      required: [email, password]
+      properties:
+        email: { type: string, format: email }
+        password: { type: string }
+    UserProfileUpdateRequest:
+      type: object
+      properties:
+        nickname: { type: string }
+        avatar: { type: string }
+        school: { type: string }
+        orgType: { type: string }
+    ClubCreateRequest:
+      type: object
+      required: [name]
+      properties:
+        name: { type: string }
+        school: { type: string }
+        description: { type: string }
+        avatar: { type: string }
+        visibility: { type: string, enum: [public, private] }
+    ClubUpdateRequest:
+      type: object
+      properties:
+        name: { type: string }
+        school: { type: string }
+        description: { type: string }
+        avatar: { type: string }
+        visibility: { type: string, enum: [public, private] }
+    ActivityCreateRequest:
+      type: object
+      required: [clubId, title]
+      properties:
+        clubId: { type: integer, format: int64 }
+        title: { type: string }
+        description: { type: string }
+        startTime: { type: string, format: date-time }
+        endTime: { type: string, format: date-time }
+        location: { type: string }
+        capacity: { type: integer }
+    RecruitmentCreateRequest:
+      type: object
+      required: [type, title]
+      properties:
+        type: { type: string, enum: [internship, recruitment, task, cooperation] }
+        title: { type: string }
+        description: { type: string }
+        location: { type: string }
+        deadline: { type: string, format: date-time }
+        salary: { type: string }
+    RecruitmentApplyRequest:
+      type: object
+      properties:
+        note: { type: string }
+    KnowledgeCreateRequest:
+      type: object
+      required: [clubId, title]
+      properties:
+        clubId: { type: integer, format: int64 }
+        title: { type: string }
+        content: { type: string }
+        visibility: { type: string, enum: [public, private] }
+    KnowledgeUpdateRequest:
+      type: object
+      properties:
+        title: { type: string }
+        content: { type: string }
+        visibility: { type: string, enum: [public, private] }
+    ConversationStartRequest:
+      type: object
+      required: [targetUserId]
+      properties:
+        targetUserId: { type: integer, format: int64 }
+        sceneType: { type: string }
+        sceneId: { type: integer, format: int64 }
+    MessageSendRequest:
+      type: object
+      required: [content]
+      properties:
+        content: { type: string }

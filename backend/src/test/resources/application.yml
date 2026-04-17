@@ -1,0 +1,30 @@
+spring:
+  datasource:
+    url: jdbc:h2:mem:solo;MODE=MySQL;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE;DATABASE_TO_LOWER=TRUE;NON_KEYWORDS=USER
+    username: sa
+    password: ''
+    driver-class-name: org.h2.Driver
+  sql:
+    init:
+      mode: always
+  redis:
+    host: localhost
+    port: 6379
+    password: ''
+    database: 0
+
+mybatis-plus:
+  mapper-locations: classpath*:/mapper/**/*.xml
+  type-aliases-package: com.solo.entity
+  configuration:
+    map-underscore-to-camel-case: true
+
+server:
+  port: 0
+  servlet:
+    context-path: /api
+
+app:
+  jwt:
+    secret: solo-platform-secret-key-please-change-in-production-2026
+    expiration: 86400000
